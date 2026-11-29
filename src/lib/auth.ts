@@ -18,3 +18,7 @@ export const serverMutation = async<T, B>(path: string, data: B, method: Method 
     }
 
 }
+export const serverFetch = async <T>(path: string): Promise<T> => {
+    const res = await fetch(`${baseUrl}${path}`)
+    return res.json()
+}
