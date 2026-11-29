@@ -1,6 +1,6 @@
 "use client"
 import { serverMutation } from "@/lib/auth";
-import { Applications } from "@/types";
+import { Applications, PostResponse } from "@/types";
 import {
     Button,
     FieldError,
@@ -10,6 +10,8 @@ import {
     TextArea,
     TextField,
 } from "@heroui/react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 const inputClass =
     "w-full h-11 rounded-lg border border-gray-200 bg-gray-50/60 px-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition focus:border-purple-400 focus:bg-white focus:ring-2 focus:ring-purple-100";
@@ -17,17 +19,24 @@ const inputClass =
 const labelClass = "text-xs font-medium text-gray-500";
 
 const AddApplicationPage = () => {
+    const router = useRouter()
     const handlePostApplication = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         const applicationData = Object.fromEntries(formData.entries()) as Applications;
         console.log(applicationData);
-        const postApplication = await serverMutation("/post/application", { applicationData });
-        console.log(postApplication);
+        const postApplication = await serverMutation<PostResponse, { applicationData: Applications }>("/post/application", { applicationData });
+        if (postApplication.insertedId) {
+            toast.success("Application Posted Successfully")
+            router.push("/all-application")
+
+        } else {
+            toast.error("Something went wrong , Please try again")
+        }
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-purple-50/60 to-white px-4 py-12">
+        <div className="min-h-screen bg-linear-to-b from-purple-50/60 to-white px-4 py-12">
             <Form
                 className="mx-auto flex w-full max-w-md flex-col gap-5 rounded-2xl border border-gray-100 bg-white p-8 shadow-sm"
                 onSubmit={handlePostApplication}

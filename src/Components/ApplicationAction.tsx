@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { serverMutation } from "@/lib/auth";
-import { Application, Applications } from "@/types";
+import { Application, Applications, DeletePost, UpdateApplicationResponse } from "@/types";
 import {
     AlertDialog,
     Button,
@@ -16,6 +16,7 @@ import {
     TextArea,
     TextField,
 } from "@heroui/react";
+import { toast } from "sonner";
 
 const inputClass =
     "w-full h-11 rounded-lg border border-gray-200 bg-gray-50/60 px-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition focus:border-purple-400 focus:bg-white focus:ring-2 focus:ring-purple-100";
@@ -35,9 +36,21 @@ const ApplicationAction = ({ application }: { application: Application }) => {
     const handleDelete = async () => {
         try {
             setIsPending(true);
-            await serverMutation(`/api/delete/application/${applicationId}`, {}, "DELETE");
-            setIsDeleteOpen(false);
-            router.refresh();
+            const result = await serverMutation<DeletePost, Record<string, never>>(
+                `/api/delete/application/${applicationId}`,
+                {},
+                "DELETE"
+            );
+            console.log(result);
+            if (result.deletedCount > 0) {
+                toast.success("Application Deleted Successfully", {
+                    style: {
+                        color: "red"
+                    }
+                })
+                setIsDeleteOpen(false);
+                router.refresh();
+            }
         } catch (error) {
             console.error(error);
         } finally {
@@ -52,16 +65,18 @@ const ApplicationAction = ({ application }: { application: Application }) => {
 
         try {
             setIsPending(true);
-            await serverMutation(`/api/edit/application/${applicationId}`, { applicationData }, "PATCH");
-            setIsEditOpen(false);
-            router.refresh();
+            const result = await serverMutation<UpdateApplicationResponse, { applicationData: Applications }>(`/api/edit/application/${applicationId}`, { applicationData }, "PATCH");
+            if (result.modifiedCount === 1) {
+                toast.success("Application Edited successfully")
+                setIsEditOpen(false);
+                router.refresh();
+            }
         } catch (error) {
             console.error(error);
         } finally {
             setIsPending(false);
         }
     };
-
     return (
         <div>
             <Dropdown>

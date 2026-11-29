@@ -11,3 +11,16 @@ export interface Application {
     createdAt: string;
 }
 export type Applications = Omit<Application, "createdAt">
+export type PostResponse = {
+    acknowledged: boolean;
+    insertedId: string;
+};
+export type DeletePost = {
+    acknowledged: boolean,
+    deletedCount: number
+}
+export type UpdateApplicationResponse = {
+    acknowledged: boolean;
+    matchedCount: number;
+    modifiedCount: number;
+};
