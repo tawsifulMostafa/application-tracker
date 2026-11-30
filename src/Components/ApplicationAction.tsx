@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { serverMutation } from "@/lib/auth";
-import { Application, Applications, DeletePost, UpdateApplicationResponse } from "@/types";
+import { Application, Applications } from "@/types";
 import {
     AlertDialog,
     Button,
@@ -17,6 +16,7 @@ import {
     TextField,
 } from "@heroui/react";
 import { toast } from "sonner";
+import { deleteApplication, editApplication } from "@/lib/action";
 
 const inputClass =
     "w-full h-11 rounded-lg border border-gray-200 bg-gray-50/60 px-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition focus:border-purple-400 focus:bg-white focus:ring-2 focus:ring-purple-100";
@@ -32,24 +32,14 @@ const ApplicationAction = ({ application }: { application: Application }) => {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isPending, setIsPending] = useState(false);
     const applicationId = application._id
-    console.log(applicationId);
     const handleDelete = async () => {
         try {
             setIsPending(true);
-            const result = await serverMutation<DeletePost, Record<string, never>>(
-                `/api/delete/application/${applicationId}`,
-                {},
-                "DELETE"
-            );
-            console.log(result);
-            if (result.deletedCount > 0) {
-                toast.success("Application Deleted Successfully", {
-                    style: {
-                        color: "red"
-                    }
-                })
+            const result = await deleteApplication(applicationId)
+            if (result.deletedCount === 1) {
                 setIsDeleteOpen(false);
-                router.refresh();
+                router.refresh()
+                toast.success("Deleted Successful")
             }
         } catch (error) {
             console.error(error);
@@ -65,7 +55,7 @@ const ApplicationAction = ({ application }: { application: Application }) => {
 
         try {
             setIsPending(true);
-            const result = await serverMutation<UpdateApplicationResponse, { applicationData: Applications }>(`/api/edit/application/${applicationId}`, { applicationData }, "PATCH");
+            const result = await editApplication(applicationId, applicationData)
             if (result.modifiedCount === 1) {
                 toast.success("Application Edited successfully")
                 setIsEditOpen(false);
@@ -195,7 +185,7 @@ const ApplicationAction = ({ application }: { application: Application }) => {
                                         className="flex-1 rounded-lg bg-purple-600 text-white hover:bg-purple-700"
                                     >
                                         {isPending ? "Saving..." : "save changes"}
-                                    </Button>   
+                                    </Button>
                                     <Button
                                         type="button"
                                         slot="close"
@@ -215,7 +205,7 @@ const ApplicationAction = ({ application }: { application: Application }) => {
             <AlertDialog>
                 <AlertDialog.Backdrop isOpen={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
                     <AlertDialog.Container>
-                        <AlertDialog.Dialog className="sm:max-w-[400px]">
+                        <AlertDialog.Dialog className="sm:max-w-100">
                             <AlertDialog.CloseTrigger />
                             <AlertDialog.Header>
                                 <AlertDialog.Icon status="danger" />

@@ -24,3 +24,9 @@ export type UpdateApplicationResponse = {
     matchedCount: number;
     modifiedCount: number;
 };
+export type Id = {
+    id: string
+}
+export type Message = {
+    message: string
+}

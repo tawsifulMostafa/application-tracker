@@ -1,6 +1,7 @@
 import ApplicationAction from "@/Components/ApplicationAction";
 import { serverFetch } from "@/lib/auth";
 import { Application } from "@/types";
+import { cacheTag } from "next/cache";
 
 const statusStyles: Record<string, string> = {
     Applied: "bg-blue-50 text-blue-600 border-blue-100",
@@ -19,6 +20,7 @@ const formatDate = (date: string) =>
 
 const AllApplication = async () => {
     "use cache"
+    cacheTag("applications")
     const allApplication = await serverFetch<Application[]>("/api/application");
 
     return (

@@ -33,7 +33,6 @@ const AddApplicationPage = () => {
             toast.success("Application Posted Successfully")
             setLoading(false)
             router.push("/all-application")
-
         } else {
             toast.error("Something went wrong , Please try again")
             setLoading(false)
@@ -101,7 +100,6 @@ const AddApplicationPage = () => {
                     <Label className={labelClass}>Notes</Label>
                     <TextArea
                         rows={4}
-                        required
                         placeholder="Any notes...?"
                         className="w-full rounded-lg border border-gray-200 bg-gray-50/60 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition focus:border-purple-400 focus:bg-white focus:ring-2 focus:ring-purple-100"
                     />
