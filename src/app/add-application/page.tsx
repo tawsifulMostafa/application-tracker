@@ -11,6 +11,7 @@ import {
     TextField,
 } from "@heroui/react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 const inputClass =
@@ -19,19 +20,23 @@ const inputClass =
 const labelClass = "text-xs font-medium text-gray-500";
 
 const AddApplicationPage = () => {
+    const [loading, setLoading] = useState(false)
     const router = useRouter()
     const handlePostApplication = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setLoading(true)
         const formData = new FormData(e.currentTarget);
         const applicationData = Object.fromEntries(formData.entries()) as Applications;
         console.log(applicationData);
         const postApplication = await serverMutation<PostResponse, { applicationData: Applications }>("/post/application", { applicationData });
         if (postApplication.insertedId) {
             toast.success("Application Posted Successfully")
+            setLoading(false)
             router.push("/all-application")
 
         } else {
             toast.error("Something went wrong , Please try again")
+            setLoading(false)
         }
     };
 
@@ -108,7 +113,7 @@ const AddApplicationPage = () => {
                         type="submit"
                         className="flex-1 rounded-lg bg-purple-600 text-white hover:bg-purple-700"
                     >
-                        Submit
+                        {loading ? "Submitting..." : "Submit"}
                     </Button>
                     <Button
                         type="reset"

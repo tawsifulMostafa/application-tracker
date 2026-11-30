@@ -192,11 +192,10 @@ const ApplicationAction = ({ application }: { application: Application }) => {
                                 <div className="mt-2 flex gap-3">
                                     <Button
                                         type="submit"
-                                        isPending={isPending}
                                         className="flex-1 rounded-lg bg-purple-600 text-white hover:bg-purple-700"
                                     >
-                                        Save Changes
-                                    </Button>
+                                        {isPending ? "Saving..." : "save changes"}
+                                    </Button>   
                                     <Button
                                         type="button"
                                         slot="close"

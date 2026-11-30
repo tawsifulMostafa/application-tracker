@@ -18,6 +18,7 @@ const formatDate = (date: string) =>
     });
 
 const AllApplication = async () => {
+    "use cache"
     const allApplication = await serverFetch<Application[]>("/api/application");
 
     return (
